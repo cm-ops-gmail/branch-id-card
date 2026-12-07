@@ -857,18 +857,20 @@ async function drawFront(r){
   x.beginPath();x.moveTo(428,606);x.lineTo(780,150);x.bezierCurveTo(745,62,655,6,560,0);x.lineTo(962,0);x.lineTo(962,606);x.closePath();x.fill();
   drawLogo(x,176,82,.73,true);
   const v=cardData(r);x.textBaseline='middle';x.textAlign='left';x.fillStyle=K_BLACK;
-  let fs=40;x.font=`800 ${fs}px Inter, sans-serif`;const nm=String(v[0]).toUpperCase();
+  let fs=44;x.font=`800 ${fs}px Inter, sans-serif`;const nm=String(v[0]).toUpperCase();
   while(x.measureText(nm).width>560&&fs>20){fs-=1;x.font=`800 ${fs}px Inter, sans-serif`}
   x.fillText(nm,52,179);
-  x.font='400 21px Inter, sans-serif';x.fillText('Student ID:',52,223);
-  const idx=52+x.measureText('Student ID: ').width+4;x.font='700 21px Inter, sans-serif';x.fillText(String(v[3]),idx,223);
+  x.font='600 24px Inter, sans-serif';x.fillText('Student ID:',52,225);
+  const idx=52+x.measureText('Student ID: ').width+4;x.font='800 24px Inter, sans-serif';x.fillText(String(v[3]),idx,225);
   const parent=isParent(r.prog);
   const rowsF=[['Programme:',tpl==='kids'?"Kids' English":v[1]],['Batch:',v[2]],['Validity:',v[4]],['Branch:',v[5]],['Blood Group:',r.bg],[parent?'Parent’s Mobile:':'Emergency Contact:',r.emg]];
   rowsF.forEach((f,i)=>{
-    const y=305+i*40.4, maxW=(780-.772*(y-150))-30-272;let s2=21;
-    x.font='400 21px Inter, sans-serif';x.fillStyle=K_BLACK;x.fillText(f[0],52,y);
-    x.font=`700 ${s2}px Inter, sans-serif`;while(x.measureText(f[1]).width>maxW&&s2>11){s2-=.5;x.font=`700 ${s2}px Inter, sans-serif`}
-    x.fillText(String(f[1]||''),272,y);
+    const VX=284,y=300+i*42;let maxW=(780-.772*(y-150))-24-VX;     // room up to the red diagonal
+    if(tpl!=='sr'&&y<372)maxW=Math.min(maxW,612-VX);                  // …and keep clear of the cloud photo
+    let s2=24;
+    x.font='600 22px Inter, sans-serif';x.fillStyle=K_BLACK;x.fillText(f[0],52,y);
+    x.font=`800 ${s2}px Inter, sans-serif`;while(x.measureText(f[1]).width>maxW&&s2>12){s2-=.5;x.font=`800 ${s2}px Inter, sans-serif`}
+    x.fillText(String(f[1]||''),VX,y);
   });
   const img=await photoOf(r);
   if(!img)return c;                       // no photo → no photo area at all
@@ -902,12 +904,12 @@ async function drawBack(r){
   drawLogo(x,445,69,1);
   drawQR(x,r.sid,453,244,166);
   x.textAlign='center';x.textBaseline='middle';
-  x.fillStyle=RED;x.font='400 22.5px Inter, sans-serif';
-  x.fillText('This card is issued by 10 Minute School English',453,393);
+  x.fillStyle=RED;x.font='600 25px Inter, sans-serif';
+  x.fillText('This card is issued by 10 Minute School English',453,390);
   x.fillText('Centre Authority. If found, please return to:',453,421);
-  x.fillStyle=K_BLACK;x.font='600 22.5px Inter, sans-serif';
-  x.fillText('Lift: 3, Plot: 206, Outer Circular Road, Moghbazar,',453,467);
-  x.fillText('Dhaka (Wireless Circle)',453,494);
+  x.fillStyle=K_BLACK;x.font='700 25px Inter, sans-serif';
+  x.fillText('Lift: 3, Plot: 206, Outer Circular Road, Moghbazar,',453,470);
+  x.fillText('Dhaka (Wireless Circle)',453,501);
   return c;
 }
 let GEN=[];
