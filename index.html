@@ -543,7 +543,7 @@
     </header>
     <div class="mb"><div id="idwarn"></div><div class="pgrid" id="pgrid"></div></div>
     <footer><span id="dlmsg">Download saves one .zip with Front_Side, Back_Side and Duplex_Print (front/back alternating, for two-sided printing).</span>
-      <span class="hrow"><button class="mbtn" id="prall">Print</button><button class="mbtn" id="pdfall">Download PDF</button><button class="mbtn pri" id="dlall">Download all (PNG)</button></span></footer>
+      <span class="hrow"><button class="mbtn" id="prall" title="Opens the CR-80 PDF to print from">Print (PDF)</button><button class="mbtn" id="pdfall">Download PDF</button><button class="mbtn pri" id="dlall">Download all (PNG)</button></span></footer>
   </div>
 </div>
 
@@ -946,7 +946,7 @@ async function openGen(){
   $('idtitle').textContent=`ID Card Preview — ${GEN.length} of ${sel.length} ready`;
   $('dlall').disabled=$('prall').disabled=$('pdfall').disabled=!GEN.length;
   $('dlall').textContent=GEN.length&&bad.length?`Download ${GEN.length} ready card${GEN.length>1?'s':''} (zip)`:'Download all (PNG)';
-  $('prall').textContent=GEN.length&&bad.length?`Print ${GEN.length}`:'Print';
+  $('prall').textContent=GEN.length&&bad.length?`Print ${GEN.length} (PDF)`:'Print (PDF)';
 }
 const blob=c=>new Promise(res=>c.toBlob(res,'image/png'));
 async function downloadAll(L){
@@ -1004,7 +1004,12 @@ function doPrint(L){
   window.addEventListener('afterprint',done);
   setTimeout(()=>window.print(),150);
 }
-$('prall').onclick=()=>{if(!GEN.length)return;withPhotoCheck('print',L=>doPrint(L))};
+// Print = open the CR-80 PDF (front/back pairs) in a new tab and print from the PDF, so the printer driver pairs both sides.
+$('prall').onclick=()=>{if(!GEN.length)return;if(!window.jspdf)return($('dlmsg').textContent='PDF library could not load — check the internet connection.');
+  withPhotoCheck('print',L=>{if(!L.length)return;
+    const url=URL.createObjectURL(pdfCards(L).output('blob')),w=window.open(url,'_blank');
+    if(!w){const a=document.createElement('a');a.href=url;a.download='ID Cards '+new Date().toISOString().slice(0,10)+'.pdf';a.click()}
+    $('dlmsg').innerHTML='<b>PDF opened in a new tab.</b> Print from there (⌘P). In Chrome click <b>“Print using system dialog”</b> (⌥⌘P) and choose your <b>ID Card Duplex</b> preset — Print On Both Sides = Yes.';})};
 const fin=document.createElement('input');fin.type='file';fin.accept='image/*';let upUid=null;
 fin.onchange=async e=>{const f=e.target.files[0];if(!f||upUid==null)return;
   const im=await loadImg(URL.createObjectURL(f)),m=Math.min(1,700/Math.max(im.width,im.height)),cv=document.createElement('canvas');
