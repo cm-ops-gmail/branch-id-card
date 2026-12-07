@@ -835,11 +835,12 @@ let ART=null;
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 function mkCanvas(){const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,CW,CH);return [c,x]}
 function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+const K_BLACK='#000000';   // pure black → printed with the ribbon's K (resin black) panel, not mixed from Y+M+C
 function drawLogo(x,cx,cy,k,short){ // approximation of the 10 Minute School | English Centre lockup
-  x.save();x.translate(cx,cy);x.scale(k,k);x.fillStyle='#111';x.textBaseline='middle';x.textAlign='left';
+  x.save();x.translate(cx,cy);x.scale(k,k);x.fillStyle=K_BLACK;x.textBaseline='middle';x.textAlign='left';
   x.font='800 62px Inter, sans-serif';x.fillText('10',-150,2);
   x.fillStyle=RED;rr(x,-82,-30,13,13,3);x.fill();
-  x.fillStyle='#111';x.font='400 26px Inter, sans-serif';x.fillText('MINUTE',-62,-14);x.fillText('SCHOOL',-62,12);
+  x.fillStyle=K_BLACK;x.font='400 26px Inter, sans-serif';x.fillText('MINUTE',-62,-14);x.fillText('SCHOOL',-62,12);
   if(!short){x.fillRect(58,-24,2.5,48);
   x.font='800 27px Inter, sans-serif';x.fillText('ENGLISH',70,-12);x.fillText('CENTRE',70,13)}
   x.restore();
@@ -855,7 +856,7 @@ async function drawFront(r){
   x.fillStyle=tpl==='kids'?'#ffbb01':'#e92428';
   x.beginPath();x.moveTo(428,606);x.lineTo(780,150);x.bezierCurveTo(745,62,655,6,560,0);x.lineTo(962,0);x.lineTo(962,606);x.closePath();x.fill();
   drawLogo(x,176,82,.73,true);
-  const v=cardData(r);x.textBaseline='middle';x.textAlign='left';x.fillStyle='#111';
+  const v=cardData(r);x.textBaseline='middle';x.textAlign='left';x.fillStyle=K_BLACK;
   let fs=40;x.font=`800 ${fs}px Inter, sans-serif`;const nm=String(v[0]).toUpperCase();
   while(x.measureText(nm).width>560&&fs>20){fs-=1;x.font=`800 ${fs}px Inter, sans-serif`}
   x.fillText(nm,52,179);
@@ -865,7 +866,7 @@ async function drawFront(r){
   const rowsF=[['Programme:',tpl==='kids'?"Kids' English":v[1]],['Batch:',v[2]],['Validity:',v[4]],['Branch:',v[5]],['Blood Group:',r.bg],[parent?'Parent’s Mobile:':'Emergency Contact:',r.emg]];
   rowsF.forEach((f,i)=>{
     const y=305+i*40.4, maxW=(780-.772*(y-150))-30-272;let s2=21;
-    x.font='400 21px Inter, sans-serif';x.fillStyle='#111';x.fillText(f[0],52,y);
+    x.font='400 21px Inter, sans-serif';x.fillStyle=K_BLACK;x.fillText(f[0],52,y);
     x.font=`700 ${s2}px Inter, sans-serif`;while(x.measureText(f[1]).width>maxW&&s2>11){s2-=.5;x.font=`700 ${s2}px Inter, sans-serif`}
     x.fillText(String(f[1]||''),272,y);
   });
@@ -892,9 +893,9 @@ async function drawFront(r){
 }
 function drawQR(x,text,cx,cy,size){
   const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),quiet=2,m=size/(n+quiet*2);
-  x.fillStyle='#111';
+  x.fillStyle=K_BLACK;
   for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect(cx-size/2+(j+quiet)*m,cy-size/2+(i+quiet)*m,m+.4,m+.4);
-  x.strokeStyle='#111';x.lineWidth=7;rr(x,cx-size/2,cy-size/2,size,size,14);x.stroke();
+  x.strokeStyle=K_BLACK;x.lineWidth=7;rr(x,cx-size/2,cy-size/2,size,size,14);x.stroke();
 }
 async function drawBack(r){
   const [c,x]=mkCanvas(),k=CW/890;x.scale(k,k);x.translate(0,(CH/k-570)/2);
@@ -904,7 +905,7 @@ async function drawBack(r){
   x.fillStyle=RED;x.font='400 22.5px Inter, sans-serif';
   x.fillText('This card is issued by 10 Minute School English',453,393);
   x.fillText('Centre Authority. If found, please return to:',453,421);
-  x.fillStyle='#111';x.font='600 22.5px Inter, sans-serif';
+  x.fillStyle=K_BLACK;x.font='600 22.5px Inter, sans-serif';
   x.fillText('Lift: 3, Plot: 206, Outer Circular Road, Moghbazar,',453,467);
   x.fillText('Dhaka (Wireless Circle)',453,494);
   return c;
