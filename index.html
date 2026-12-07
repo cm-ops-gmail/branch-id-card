@@ -384,7 +384,7 @@
   .ph img,.av2 img,.edm .phrow img,.phrow2 img{background-color:#fff}
   #printarea{display:none}
   @media print{
-    @page{size:85.6mm 54mm;margin:0}
+    @page{size:3.375in 2.125in;margin:0}
     body.printing{overflow:visible;height:auto;background:#fff}
     body.printing>*:not(#printarea){display:none!important}
     body.printing #printarea{display:block}
@@ -399,6 +399,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
 
@@ -542,7 +543,7 @@
     </header>
     <div class="mb"><div id="idwarn"></div><div class="pgrid" id="pgrid"></div></div>
     <footer><span id="dlmsg">Download saves one .zip with Front_Side, Back_Side and Duplex_Print (front/back alternating, for two-sided printing).</span>
-      <span class="hrow"><button class="mbtn" id="prall">Print</button><button class="mbtn pri" id="dlall">Download all (PNG)</button></span></footer>
+      <span class="hrow"><button class="mbtn" id="prall">Print</button><button class="mbtn" id="pdfall">Download PDF</button><button class="mbtn pri" id="dlall">Download all (PNG)</button></span></footer>
   </div>
 </div>
 
@@ -940,7 +941,7 @@ async function openGen(){
   }
   w.style.display=html?'block':'none';w.innerHTML=html;
   $('idtitle').textContent=`ID Card Preview — ${GEN.length} of ${sel.length} ready`;
-  $('dlall').disabled=$('prall').disabled=!GEN.length;
+  $('dlall').disabled=$('prall').disabled=$('pdfall').disabled=!GEN.length;
   $('dlall').textContent=GEN.length&&bad.length?`Download ${GEN.length} ready card${GEN.length>1?'s':''} (zip)`:'Download all (PNG)';
   $('prall').textContent=GEN.length&&bad.length?`Print ${GEN.length}`:'Print';
 }
@@ -977,6 +978,21 @@ function withPhotoCheck(verb,run){
   $('pccancel').onclick=()=>{$('pconf').style.display='none'};
 }
 $('dlall').onclick=()=>withPhotoCheck('download',L=>downloadAll(L));
+// PDF: one CR-80 landscape page per side (3.375 × 2.125 in), front then back for each card, full bleed.
+const CR80={w:3.375,h:2.125};
+function pdfCards(L){
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape',unit:'in',format:[CR80.w,CR80.h],compress:true});
+  L.forEach((g,i)=>[g.f,g.b].forEach((cv,j)=>{
+    if(i||j)doc.addPage([CR80.w,CR80.h],'landscape');
+    doc.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,CR80.w,CR80.h,undefined,'FAST');
+  }));
+  return doc;
+}
+$('pdfall').onclick=()=>{if(!GEN.length)return;if(!window.jspdf)return($('dlmsg').textContent='PDF library could not load — check the internet connection.');
+  withPhotoCheck('download',L=>{if(!L.length)return;const stamp=new Date().toISOString().slice(0,10);
+    pdfCards(L).save('ID Cards '+stamp+'.pdf');
+    $('dlmsg').textContent=`Downloaded ID Cards ${stamp}.pdf — ${L.length} card${L.length>1?'s':''}, ${L.length*2} CR-80 pages (3.375 × 2.125 in, front then back).`})};
 function doPrint(L){
   if(!L.length)return;
   $('printarea').innerHTML=L.map(g=>`<div class="pg"><img src="${g.f.toDataURL('image/png')}"></div><div class="pg"><img src="${g.b.toDataURL('image/png')}"></div>`).join('');
