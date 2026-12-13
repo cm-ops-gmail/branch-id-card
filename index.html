@@ -1009,9 +1009,11 @@ function drawQR(x,text,cx,cy,size){
   x.strokeStyle=K_BLACK;x.lineWidth=8;rr(x,cx-size/2+4,cy-size/2+4,size-8,size-8,18);x.stroke();
 }
 function wrapLines(x,text,maxW){const out=[];let line='';text.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(x.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t});if(line)out.push(line);return out}
+const BACK_QR='https://10minuteschool.com';
 async function drawBack(r){
   const [c,x]=mkCanvas();
   await drawTpl(x,'back');
+  drawQR(x,BACK_QR,LAY.addrX,280,250);   // blank band between the logo (ends y≈127) and the text (starts y≈432)
   x.fillStyle=K_BLACK;x.textAlign='center';x.textBaseline='alphabetic';x.font=`600 ${FS}px Inter, sans-serif`;
   const lines=wrapLines(x,addrOf(r),LAY.addrW),lh=LAY.addrY[1]-LAY.addrY[0];
   lines.forEach((t,i)=>x.fillText(t,LAY.addrX,LAY.addrY[0]+i*lh));
