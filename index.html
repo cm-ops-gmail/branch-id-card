@@ -437,6 +437,7 @@
   .phin button{border-left:1px solid var(--border);padding:0 10px;font-size:12px;display:flex;align-items:center;gap:5px;color:#374151}.phin button:hover{background:#f6f6f6}.phin button.on{background:#111;color:#fff}
   .pvchk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px}
   .pvchk span{display:flex;align-items:center;gap:5px}.pvchk i{width:15px;height:15px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:10px}
+  .pvchk .w{color:#92400e}.pvchk .w i{background:#d97706}
   .pvchk .y i{background:#16a34a}.pvchk .n i{background:#dc2626}.pvchk .n{color:#b91c1c}
   .pvf{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px solid var(--border);flex:none}
   .pvf .obtn{height:36px}.pvf .kbtn{height:36px}
@@ -1230,7 +1231,7 @@ function showBatches(){
 navA('Orders').onclick=e=>{e.preventDefault();showOrders()};
 navA('Batches').onclick=e=>{e.preventDefault();showBatches()};
 // ================= Batch → ID Cards page =================
-// Eligible = admission confirmed, payment cleared, and profile has photo, blood group & emergency contact.
+// Eligible = admission confirmed and profile has photo, blood group & emergency contact. Payment due is shown but does not block.
 let IDB=null,ITAB='all',IQ='',IBG='All',IMISS='Any',PV=null;const ISEL=new Set();
 let GENLOG={};try{GENLOG=JSON.parse(localStorage.getItem('idgen')||'{}')}catch(_){}
 const I_EYE='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1242,7 +1243,7 @@ const TPL_LABEL={sr:'Senior · Red',jr:'Junior · Red cloud',kids:'Kids · Yello
 const strHash=t=>{let h=0;const st=Math.max(1,t.length>>12);for(let i=0;i<t.length;i+=st)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
 const cardHash=r=>strHash(JSON.stringify([cardData(r),r.bg,r.emg,tplOf(r)])+'|'+strHash(photoSrc(r)||''));
 function idInfo(r){
-  const miss=missingOf(r).map(m=>m==='Blood Group'?'Blood group':m),pay=r.due>0,adm=r.status==='Completed',ok=!miss.length&&!pay&&adm,g=GENLOG[r.uid];
+  const miss=missingOf(r).map(m=>m==='Blood Group'?'Blood group':m),pay=r.due>0,adm=r.status==='Completed',ok=!miss.length&&adm,g=GENLOG[r.uid];
   return {miss,pay,adm,ok,g,st:g&&ok?(g.h===cardHash(r)?'gen':'stale'):null};
 }
 const idRows=()=>rows.filter(r=>r.batch===IDB&&r.status!=='Cancelled');
@@ -1272,10 +1273,9 @@ function idCell(r,i){
   if(i.ok){
     if(i.st==='gen')return `<span class="pill p-grey sm">Generated</span><div class="sub">on ${i.g.d} · v${i.g.v}</div>`;
     if(i.st==='stale')return `<span class="pill p-amb sm">Info changed</span><div class="sub">v${i.g.v} is out of date</div>`;
-    return '<span class="pill p-green sm">Ready</span>';
+    return '<span class="pill p-green sm">Ready</span>'+(i.pay?`<div class="sub" style="color:#92400e">${tk(r.due)} due</div>`:'');
   }
   if(i.miss.length)return '<span class="miss2">Not eligible</span>';
-  if(i.pay)return `<span class="pill p-amb sm">Payment due</span><div class="sub">${tk(r.due)} due</div>`;
   return `<span class="pill p-amb sm">Admission ${r.status.toLowerCase()}</span>`;
 }
 function renderIdPage(){
@@ -1314,7 +1314,7 @@ function renderIdPage(){
       <td><div class="iact"><button class="ib" data-pv="${r.uid}" title="Preview card">${I_EYE}</button><button class="ib" data-dl="${r.uid}" ${i.st==='gen'?'':'disabled'} title="${i.st==='gen'?'Download this card (PDF)':'Generate the card first'}">${I_DL}</button>
         <button class="gbtn ${i.g&&i.ok?'out':''}" data-gen="${r.uid}" ${i.ok?'':'disabled'}>${i.g&&i.ok?'Re-generate':'Generate'}</button></div></td></tr>`}).join('')}</tbody></table>
     ${list.length?'':'<div class="iempty">No students in this view</div>'}</div>
-   <div class="ifoot">ⓘ Eligible = admission confirmed, payment cleared, and profile has photo, blood group &amp; emergency contact (Parent’s mobile for Kids programmes). Red rows can’t be selected until fixed.</div></div>`;
+   <div class="ifoot">ⓘ Eligible = admission confirmed and profile has photo, blood group &amp; emergency contact (Parent’s mobile for Kids programmes). Payment due is shown for reference but doesn’t block the card. Red rows can’t be selected until fixed.</div></div>`;
   $('idpage').innerHTML=main+(PV?'<aside class="pvside" id="pvside"></aside>':'');
   const pg=$('idpage');
   pg.querySelector('[data-go]').onclick=showBatches;
@@ -1346,11 +1346,10 @@ const pvRow=()=>{const r=rows.find(x=>x.uid===PV.uid);return Object.assign({},r,
 function pvAlert(d,i){
   const fixable=i.miss.filter(m=>['Photo','Blood group',empLabel(d)].includes(m)),other=i.miss.filter(m=>!fixable.includes(m));
   if(i.miss.length)return `<div class="pval red"><b><i>!</i>Not eligible yet — ${i.miss.join(' & ')} missing</b>${fixable.length?'Fill them below; the card updates live and the row moves to Ready.':''}${i.pay?` Payment of ${tk(d.due)} is also due.`:''}${other.length?` <a data-edit2>Edit ${other.join(', ')}</a>`:''}</div>`;
-  if(i.pay)return `<div class="pval amb"><b><i>!</i>Payment due — ${tk(d.due)} outstanding</b>The card can be generated once the payment is cleared.</div>`;
   if(!i.adm)return `<div class="pval amb"><b><i>!</i>Admission not confirmed</b>The order is ${d.status.toLowerCase()}; confirm the admission first.</div>`;
   if(i.st==='gen')return `<div class="pval grn"><b><i>✓</i>Generated on ${i.g.d} · v${i.g.v}</b>Download it from the row, or re-generate after changes.</div>`;
   if(i.st==='stale')return `<div class="pval amb"><b><i>!</i>Info changed since v${i.g.v} was generated</b>Re-generate to print the updated card.</div>`;
-  return '<div class="pval grn"><b><i>✓</i>Eligible — ready to generate</b>Everything needed for the card is in place.</div>';
+  return `<div class="pval grn"><b><i>✓</i>Eligible — ready to generate</b>Everything needed for the card is in place.${i.pay?` Note: ${tk(d.due)} payment is still due.`:''}</div>`;
 }
 let pvTok=0;
 async function pvDraw(){
@@ -1361,7 +1360,7 @@ async function pvDraw(){
 function pvRefresh(){   // alert, checks and card — without re-rendering the inputs
   const d=pvRow(),i=idInfo(d),has=!!photoSrc(d);
   $('pvalert').innerHTML=pvAlert(d,i);const ed=$('pvalert').querySelector('[data-edit2]');if(ed)ed.onclick=()=>openEdit(PV.uid);
-  $('pvchk').innerHTML=[['Photo',has],['Payment cleared',d.due<=0],['Admission confirmed',d.status==='Completed']].map(([l,ok])=>`<span class="${ok?'y':'n'}"><i>${ok?'✓':'✕'}</i>${l}</span>`).join('');
+  $('pvchk').innerHTML=[['Photo',has],[d.due>0?`Payment due ${tk(d.due)}`:'Payment cleared',d.due<=0,d.due>0],['Admission confirmed',d.status==='Completed']].map(([l,ok,warn])=>`<span class="${ok?'y':warn?'w':'n'}"><i>${ok?'✓':warn?'!':'✕'}</i>${l}</span>`).join('');
   $('pvbg').classList.toggle('nofill',!PV.bg);$('pvemg').classList.toggle('nofill',!PV.emg.trim());$('pvph').classList.toggle('nofill',!has);
   pvDraw();
 }
